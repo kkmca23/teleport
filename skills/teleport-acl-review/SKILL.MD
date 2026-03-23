@@ -38,26 +38,30 @@ $TCTL acl reviews ls <list-name> --format=text
 $TCTL acl users ls <list-name> --format=text
 ```
 
+If "No members found for access list" is returned, it means the list is empty
+since owner always has permissions to its list member list.
+
 Collect all outputs before proceeding.
 
 ## Step 4: Assess Risk for Each List
 
 Use the following criteria to classify each list as **low-risk (auto-reviewable)** or **needs human attention**:
 
-### Signals that push toward "needs human attention" (any one of these is usually enough):
+### Signals that support "low-risk / auto-reviewable"
 
-- Sensitive role grants: roles containing keywords like `admin`, `editor`, `write`, `owner`, `db`, `database`, `prod`, `production`, `root`, `superuser`, `privileged`, `mcp`
-- Complex grants: grants include traits (not just roles) — these indicate nuanced access policies worth a human eye
-- Member churn in past reviews: a prior review removed one or more members (indicates membership is actively being policed)
-- No review history at all: this is the very first review — worth a human looking
+- List name/title/description or role names suggest low-risk access using keywords
+  like `viewer`, `read`, `readonly`, `observer`, `monitor`, `auditor`, `reporter`,
+  `staging`, `test`.
+- Small membership (fewer than 10 members) or stable membership with prior most
+  recent reviews being clean.
 
-### Signals that support "low-risk / auto-reviewable" (need most of these):
+### Signals that push toward "needs human attention"
 
-- Role names suggest read-only or minimal access: keywords like `viewer`, `read`, `readonly`, `observer`, `monitor`, `auditor`, `reporter`
-- Small, stable membership (≤ 3 members, no one removed in past reviews)
-- Has prior clean reviews (no removals recorded)
-
-When in doubt, err toward "needs human attention" — it's safer to ask a human to review something low-stakes than to auto-certify something risky.
+- Sensitive list name/title/description or role grants containing keywords like
+  `admin`, `editor`, `write`, `owner`, `prod`, `production`, `root`, `superuser`,
+  `privileged`.
+- Members having notes on them indicating they were added to the list temporarily.
+- High member churn in past reviews.
 
 ## Step 5: Present Findings Table
 
@@ -92,12 +96,19 @@ $TCTL acl reviews create <list-name> --notes "Auto-reviewed: low risk access lis
 
 Report success or failure for each one.
 
+If the user asks to submit reviews for other lists as well, ask the user to
+provide notes for the review and use them in the command:
+
+```bash
+$TCTL acl reviews create <list-name> --notes "<notes>"
+```
+
 ## Step 8: Show Manual Review URLs
 
 For every list marked "needs human attention" (❌), build a Teleport web UI URL using this format:
 
 ```
-https://<proxy-host>/web/access-lists/<list-name>
+https://<proxy-host>/web/accesslists/<list-name>
 ```
 
 To find `<proxy-host>`:
