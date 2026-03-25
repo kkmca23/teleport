@@ -7,7 +7,7 @@ description: Review Teleport access lists that are due for audit. Use when the u
 
 This skill helps you perform periodic access list reviews in Teleport. It fetches lists due for audit, assesses risk, auto-recertifies low-risk ones (with your approval), and flags higher-risk ones for manual review in the web UI.
 
-## Step 1: Locate `tctl`
+## Prerequisites: Locate `tctl`
 
 Find the `tctl` binary. Try in order:
 
@@ -16,7 +16,13 @@ Find the `tctl` binary. Try in order:
 
 Once found, set `TCTL=<path>` for subsequent commands. If not found, ask the user for the path.
 
-## Step 2: Fetch Access Lists Due for Review
+## `tctl` usage
+
+Whenever you need to use `tctl acl` commands to fetch details about access lists,
+their members or audit history, make sure to use `--format=json-short` flag that
+outputs structured data in compact form and returns only significant fields.
+
+## Step 1: Fetch Access Lists Due for Review
 
 ```bash
 $TCTL acl ls --review-only --format=json-short
@@ -26,7 +32,7 @@ This returns only access lists that are past due or within the 2-week notificati
 
 If the output is empty, tell the user there are no access lists requiring review at this time and stop.
 
-## Step 3: Gather Details for Each List
+## Step 2: Gather Details for Each List
 
 For every access list from Step 2, run these two commands in parallel:
 
@@ -41,9 +47,16 @@ $TCTL acl users ls <list-name> --format=json-short
 If the "acl users ls" command returns null, [] or "no members found", it means
 the list is empty and is safe to auto-review.
 
+If you need to fetch details for a single list:
+
+```bash
+# Single access list information
+$TCTL acl get <list-name> --format=json-short
+```
+
 Collect all outputs before proceeding.
 
-## Step 4: Assess Risk for Each List
+## Step 3: Assess Risk for Each List
 
 Use the following criteria to classify each list as **low-risk (auto-reviewable)** or **needs human attention**:
 
@@ -63,7 +76,7 @@ Use the following criteria to classify each list as **low-risk (auto-reviewable)
 - Members having notes on them indicating they were added to the list temporarily.
 - High member churn in past reviews.
 
-## Step 5: Present Findings Table
+## Step 4: Present Findings Table
 
 Show this table to the user (use markdown):
 
@@ -76,7 +89,7 @@ Show this table to the user (use markdown):
 - Auto-Review ❌: needs human attention
 - Risk Assessment: be specific — name the roles, note the history, explain the reasoning
 
-## Step 6: Ask for Confirmation
+## Step 5: Ask for Confirmation
 
 After the table, ask:
 
@@ -86,7 +99,7 @@ Wait for the user to confirm (e.g., "yes", "go ahead", "proceed"). Do NOT submit
 
 If there are no low-risk lists, skip this step and go straight to Step 7.
 
-## Step 7: Submit Auto-Reviews
+## Step 6: Submit Auto-Reviews
 
 If the user confirms, run for each low-risk list:
 
@@ -103,7 +116,7 @@ provide notes for the review and use them in the command:
 $TCTL acl reviews create <list-name> --notes "<notes>"
 ```
 
-## Step 8: Show Manual Review URLs
+## Step 7: Show Manual Review URLs
 
 For every list marked "needs human attention" (❌), build a Teleport web UI URL using this format:
 
