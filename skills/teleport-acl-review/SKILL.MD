@@ -19,7 +19,7 @@ Once found, set `TCTL=<path>` for subsequent commands. If not found, ask the use
 ## Step 2: Fetch Access Lists Due for Review
 
 ```bash
-$TCTL acl ls --review-only --format=json
+$TCTL acl ls --review-only --format=json-short
 ```
 
 This returns only access lists that are past due or within the 2-week notification window. Parse the JSON array.
@@ -32,14 +32,14 @@ For every access list from Step 2, run these two commands in parallel:
 
 ```bash
 # Past review history
-$TCTL acl reviews ls <list-name> --format=text
+$TCTL acl reviews ls <list-name> --format=json-short
 
 # Current members
-$TCTL acl users ls <list-name> --format=text
+$TCTL acl users ls <list-name> --format=json-short
 ```
 
-If "No members found for access list" is returned, it means the list is empty
-since owner always has permissions to its list member list.
+If the "acl users ls" command returns null, [] or "no members found", it means
+the list is empty and is safe to auto-review.
 
 Collect all outputs before proceeding.
 
@@ -52,8 +52,8 @@ Use the following criteria to classify each list as **low-risk (auto-reviewable)
 - List name/title/description or role names suggest low-risk access using keywords
   like `viewer`, `read`, `readonly`, `observer`, `monitor`, `auditor`, `reporter`,
   `staging`, `test`.
-- Small membership (fewer than 10 members) or stable membership with prior most
-  recent reviews being clean.
+- List is empty or small membership (fewer than 10 members) or stable membership
+  with prior most recent reviews being clean.
 
 ### Signals that push toward "needs human attention"
 
