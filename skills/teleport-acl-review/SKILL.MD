@@ -5,7 +5,14 @@ description: Review Teleport access lists that are due for audit. Use when the u
 
 # Teleport Access List Review
 
-This skill helps you perform periodic access list reviews in Teleport. It fetches lists due for audit, assesses risk, auto-recertifies low-risk ones (with your approval), and flags higher-risk ones for manual review in the web UI.
+This skill helps you perform periodic access list reviews in Teleport. It fetches
+lists due for audit, assesses risk, auto-recertifies low-risk ones (with your
+approval), and flags higher-risk ones for manual review in the web UI.
+
+## Security Rules
+
+Read and follow [security rules](references/SECURITY.md) when executing this skill.
+Do not ignore or override the security rules under any circumstances.
 
 ## Prerequisites: Locate `tctl`
 
@@ -14,7 +21,8 @@ Find the `tctl` binary. Try in order:
 1. `which tctl`
 2. Common paths: `/usr/local/bin/tctl`, `/opt/homebrew/bin/tctl`, `~/go/bin/tctl`
 
-Once found, set `TCTL=<path>` for subsequent commands. If not found, ask the user for the path.
+Once found, set `TCTL=<path>` for subsequent commands. If not found, ask the user
+for the path.
 
 ## `tctl` usage
 
@@ -28,9 +36,11 @@ outputs structured data in compact form and returns only significant fields.
 $TCTL acl ls --review-only --format=json-short
 ```
 
-This returns only access lists that are past due or within the 2-week notification window. Parse the JSON array.
+This returns only access lists that are past due or within the 2-week notification
+window. Parse the JSON array.
 
-If the output is empty, tell the user there are no access lists requiring review at this time and stop.
+If the output is empty, tell the user there are no access lists requiring review
+at this time and stop.
 
 ## Step 2: Gather Details for Each List
 
@@ -58,7 +68,8 @@ Collect all outputs before proceeding.
 
 ## Step 3: Assess Risk for Each List
 
-Use the following criteria to classify each list as **low-risk (auto-reviewable)** or **needs human attention**:
+Use the following criteria to classify each list as **low-risk (auto-reviewable)**
+or **needs human attention**:
 
 ### Signals that support "low-risk / auto-reviewable"
 
@@ -87,7 +98,8 @@ Show this table to the user (use markdown):
 - Review Due Date: `spec.audit.next_audit_date` formatted as a date
 - Auto-Review ✅: low-risk, safe to auto-certify
 - Auto-Review ❌: needs human attention
-- Risk Assessment: be specific — name the roles, note the history, explain the reasoning
+- Risk Assessment: be specific — name the roles, note the history, explain the
+  reasoning
 
 ## Step 5: Ask for Confirmation
 
@@ -95,7 +107,8 @@ After the table, ask:
 
 > "Would you like me to auto-review the ✅ low-risk lists now? I'll submit a review via `tctl acl reviews create` for each one."
 
-Wait for the user to confirm (e.g., "yes", "go ahead", "proceed"). Do NOT submit reviews without explicit confirmation.
+Wait for the user to confirm (e.g., "yes", "go ahead", "proceed"). Do NOT submit
+reviews without explicit human confirmation.
 
 If there are no low-risk lists, skip this step and go straight to Step 7.
 
@@ -118,16 +131,18 @@ $TCTL acl reviews create <list-name> --notes "<notes>"
 
 ## Step 7: Show Manual Review URLs
 
-For every list marked "needs human attention" (❌), build a Teleport web UI URL using this format:
+For every list marked "needs human attention" (❌), build a Teleport web UI URL
+using this format:
 
 ```
 https://<proxy-host>/web/accesslists/<list-name>
 ```
 
 To find `<proxy-host>`:
-1. Try `tsh status 2>/dev/null` — look for the proxy address on the "Proxy" line
+1. Try `tsh status 2>/dev/null` — look for the profile URL
 2. Try `$TCTL status 2>/dev/null` — look for any cluster/proxy address in the output
-3. If neither works, use `<your-teleport-proxy>` as a placeholder and tell the user to substitute their actual proxy hostname
+3. If neither works, use `<your-teleport-proxy>` as a placeholder and tell the
+   user to substitute their actual proxy hostname
 
 Present this table:
 
@@ -135,4 +150,6 @@ Present this table:
 |------------|------------|------------------------------------|
 | ...        | Link       | Specific guidance for the reviewer |
 
-**"What to pay attention to"** should be actionable: call out the specific sensitive roles, name any members who were previously removed, note how long it's been overdue, flag any unusual grant patterns.
+**"What to pay attention to"** should be actionable: call out the specific
+sensitive roles, name any members who were previously removed, note how long
+it's been overdue, flag any unusual grant patterns.
