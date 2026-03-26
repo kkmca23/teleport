@@ -76,16 +76,15 @@ or **needs human attention**:
 - List name/title/description or role names suggest low-risk access using keywords
   like `viewer`, `read`, `readonly`, `observer`, `monitor`, `auditor`, `reporter`,
   `staging`, `test`.
-- List is empty or small membership (fewer than 10 members) or stable membership
-  with prior most recent reviews being clean.
+- List is empty or has stable membership with last review being clean.
 
 ### Signals that push toward "needs human attention"
 
 - Sensitive list name/title/description or role grants containing keywords like
   `admin`, `editor`, `write`, `owner`, `prod`, `production`, `root`, `superuser`,
   `privileged`.
-- Members having notes on them indicating they were added to the list temporarily.
-- High member churn in past reviews.
+- Members have notes on them indicating they were added to the list temporarily.
+- High member churn (>5 members removed) in past reviews.
 
 ## Step 4: Present Findings Table
 

@@ -2116,3 +2116,15 @@ enable-pre-commit: require-pre-commit
 .PHONY: disable-pre-commit
 disable-pre-commit: require-pre-commit
 	pre-commit uninstall
+
+.PHONY: package-skills
+package-skills: clean-skills
+	@for dir in ./skills/*/; do \
+		echo "Zipping $$dir..."; \
+		name=$$(basename "$$dir"); \
+		(cd ./skills && zip -r "$$name.zip" "$$name"); \
+	done
+
+.PHONY: clean-skills
+clean-skills:
+	find ./skills/ -name "*.zip" -delete
