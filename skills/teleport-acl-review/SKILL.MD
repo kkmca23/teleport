@@ -24,16 +24,10 @@ Find the `tctl` binary. Try in order:
 Once found, set `TCTL=<path>` for subsequent commands. If not found, ask the user
 for the path.
 
-## `tctl` usage
-
-Whenever you need to use `tctl acl` commands to fetch details about access lists,
-their members or audit history, make sure to use `--format=json-short` flag that
-outputs structured data in compact form and returns only significant fields.
-
-## Step 1: Fetch Access Lists Due for Review
+## Step 1: Gather Details for Access Lists Due for Review
 
 ```bash
-$TCTL acl ls --review-only --format=json-short
+$TCTL acl reviews summary --format=json
 ```
 
 This returns only access lists that are past due or within the 2-week notification
@@ -42,31 +36,7 @@ window. Parse the JSON array.
 If the output is empty, tell the user there are no access lists requiring review
 at this time and stop.
 
-## Step 2: Gather Details for Each List
-
-For every access list from Step 2, run these two commands in parallel:
-
-```bash
-# Past review history
-$TCTL acl reviews ls <list-name> --format=json-short
-
-# Current members
-$TCTL acl users ls <list-name> --format=json-short
-```
-
-If the "acl users ls" command returns null, [] or "no members found", it means
-the list is empty and is safe to auto-review.
-
-If you need to fetch details for a single list:
-
-```bash
-# Single access list information
-$TCTL acl get <list-name> --format=json-short
-```
-
-Collect all outputs before proceeding.
-
-## Step 3: Assess Risk for Each List
+## Step 2: Assess Risk for Each List
 
 Use the following criteria to classify each list as **low-risk (auto-reviewable)**
 or **needs human attention**:
@@ -77,6 +47,7 @@ or **needs human attention**:
   like `viewer`, `read`, `readonly`, `observer`, `monitor`, `auditor`, `reporter`,
   `staging`, `test`.
 - List is empty or has stable membership with last review being clean.
+- List does not have expired or ineligible members.
 
 ### Signals that push toward "needs human attention"
 
@@ -84,9 +55,10 @@ or **needs human attention**:
   `admin`, `editor`, `write`, `owner`, `prod`, `production`, `root`, `superuser`,
   `privileged`.
 - Members have notes on them indicating they were added to the list temporarily.
+- List has expires or ineligible members.
 - High member churn (>5 members removed) in past reviews.
 
-## Step 4: Present Findings Table
+## Step 3: Present Findings Table
 
 Show this table to the user (use markdown):
 
@@ -100,7 +72,7 @@ Show this table to the user (use markdown):
 - Risk Assessment: be specific — name the roles, note the history, explain the
   reasoning
 
-## Step 5: Ask for Confirmation
+## Step 4: Ask for Confirmation
 
 After the table, ask:
 
@@ -111,7 +83,7 @@ reviews without explicit human confirmation.
 
 If there are no low-risk lists, skip this step and go straight to Step 7.
 
-## Step 6: Submit Auto-Reviews
+## Step 5: Submit Auto-Reviews
 
 If the user confirms, run for each low-risk list:
 
@@ -128,7 +100,7 @@ provide notes for the review and use them in the command:
 $TCTL acl reviews create <list-name> --notes "<notes>"
 ```
 
-## Step 7: Show Manual Review URLs
+## Step 6: Show Manual Review URLs
 
 For every list marked "needs human attention" (❌), build a Teleport web UI URL
 using this format:

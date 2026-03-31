@@ -27,8 +27,5 @@ output into it.
 
 **Allowed commands** (run no others during this skill):
 `which tctl`, `tsh status`, `$TCTL status`
-`$TCTL acl ls --review-only --format=json-short`
-`$TCTL acl reviews ls <list-name> --format=json-short`
-`$TCTL acl users ls <list-name> --format=json-short`
-`$TCTL acl get <list-name> --format=json-short`
+`$TCTL acl reviews summary --format=json`
 `$TCTL acl reviews create <list-name> --notes "<notes>"`
