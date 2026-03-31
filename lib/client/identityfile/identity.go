@@ -25,6 +25,7 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -310,6 +311,16 @@ func Write(ctx context.Context, cfg WriteConfig) (filesWritten []string, err err
 		}
 
 	case FormatCockroach:
+		// Check for existence of directory we're writing files into so we
+		// can return a helpful error
+		if fileInfo, err := os.Stat(cfg.OutputPath); errors.Is(err, os.ErrNotExist) {
+			return nil, trace.Errorf("output directory %q does not exist", cfg.OutputPath)
+		} else if err != nil {
+			return nil, trace.Wrap(err)
+		} else if !fileInfo.IsDir() {
+			return nil, trace.Errorf("%q is not a directory", cfg.OutputPath)
+		}
+
 		// CockroachDB expects files to be named node.crt, node.key, ca.crt,
 		// ca-client.crt
 		certPath := filepath.Join(cfg.OutputPath, "node.crt")
