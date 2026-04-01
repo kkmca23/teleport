@@ -111,6 +111,9 @@ message ScopedRoleSSH {
 
   // ForwardAgent is SSH agent forwarding.
   optional bool forward_agent = 6;
+
+  // HostSudoers is a list of entries to include in a users sudoer file
+  repeated string host_sudoers = 7;
 }
 
 // ScopedRule maps resources to verbs. This is the underlying type used to describe
