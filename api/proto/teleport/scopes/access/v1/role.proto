@@ -108,6 +108,9 @@ message ScopedRoleSSH {
   // SSHFileCopy indicates whether remote file operations via SCP or SFTP are allowed
   // over an SSH session. It defaults to true unless explicitly set to false.
   optional bool ssh_file_copy = 5;
+
+  // ForwardAgent is SSH agent forwarding.
+  optional bool forward_agent = 6;
 }
 
 // ScopedRule maps resources to verbs. This is the underlying type used to describe
