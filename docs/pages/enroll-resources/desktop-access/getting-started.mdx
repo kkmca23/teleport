@@ -75,9 +75,9 @@ To prepare a Windows computer:
 
 3. Download the Teleport Windows Auth setup program:
 
-```code
-$ curl.exe -fo teleport-windows-auth-setup-v(=teleport.version=)-amd64.exe https://cdn.teleport.dev/teleport-windows-auth-setup-v(=teleport.version=)-amd64.exe
-```
+   ```code
+   $ curl.exe -fo teleport-windows-auth-setup-v(=teleport.version=)-amd64.exe https://cdn.teleport.dev/teleport-windows-auth-setup-v(=teleport.version=)-amd64.exe
+   ```
 
 4. Double-click the executable you downloaded to run the Teleport Windows Auth Setup program
    interactively and select the Teleport certificate that you exported when prompted.
@@ -93,43 +93,37 @@ $ curl.exe -fo teleport-windows-auth-setup-v(=teleport.version=)-amd64.exe https
    - Disables Network Level Authentication (NLA) for remote desktop services.
    - Enables RemoteFX compression.
 
-  In versions below Teleport 17.4.0, the Windows auth package for local users is
-  "greedy" and attempts to process all smart card logins. This prevents smart
-  card logins from outside of Teleport from working, and also makes it
-  impossible to use Teleport to connect as Active Directory users. This is no
-  longer the case with Teleport 17.4.0 and up. To connect as local users and
-  Active Directory users on the same host, you need to register the host twice
-  with Teleport, once with `ad: true` and once with `ad: false`.
+   In versions below Teleport 17.4.0, the Windows auth package for local users is
+   "greedy" and attempts to process all smart card logins. This prevents smart
+   card logins from outside of Teleport from working, and also makes it
+   impossible to use Teleport to connect as Active Directory users. This is no
+   longer the case with Teleport 17.4.0 and up. To connect as local users and
+   Active Directory users on the same host, you need to register the host twice
+   with Teleport, once with `ad: true` and once with `ad: false`.
 
-  Note: in order for the Windows Local Security Authority (LSA) to load the Teleport DLL,
-  [LSA protection](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection)
-  must be disabled.
+   Note: in order for the Windows Local Security Authority (LSA) to load the Teleport DLL,
+   [LSA protection](https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection)
+   must be disabled.
 
 {/*lint ignore ordered-list-marker-value*/}
 5. Restart the computer.
 
+   If you want to automate the installation process, you can run the setup program from
+   an administrative Command Prompt or PowerShell console with the following command:
 
-If you want to automate the installation process, you can run the setup program from
-an administrative Command Prompt or PowerShell console with the following command:
+   ```code
+   $ teleport-windows-auth-setup-v(=teleport.version=)-amd64.exe install --cert=teleport.cer -r
+   ```
 
-```code
-$ teleport-windows-auth-setup-v(=teleport.version=)-amd64.exe install --cert=teleport.cer -r
-```
 
-<Checkpoint
-  title="Verify Windows is prepared"
-  description="Confirm that the Windows computer has restarted and the Teleport authentication package is loaded."
->
+6. Verify the Teleport authentication package is loaded by running the following command
+   in a Command Prompt:
 
-Verify the Teleport authentication package is loaded by running the following command in a Command Prompt:
+   ```code
+   $ REG QUERY "HKLM\SYSTEM\CurrentControlSet\Control\Lsa" /v "Authentication Packages"
+   ```
 
-  ```code
-  $ REG QUERY "HKLM\SYSTEM\CurrentControlSet\Control\Lsa" /v "Authentication Packages"
-  ```
-
-The output should include `teleport` in the list of authentication packages. If it doesn't, either the Teleport Windows Auth Setup program didn't run successfully or the computer hasn't been restarted after installation.
-
-</Checkpoint>
+   The output should include `teleport` in the list of authentication packages. 
 
 ## Step 2/4. Configure the Windows Desktop Service
 
