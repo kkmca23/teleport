@@ -96,6 +96,13 @@ resource "teleport_discovery_config" "aws" {
       )
       error_message = "EKS discovery does not support wildcard regions. Set match_aws_regions to explicit regions when discovering EKS, or use aws_matchers instead."
     }
+    precondition {
+      condition = !anytrue([
+        for matcher in local.effective_aws_matchers :
+        matcher.setup_access_for_arn != "" && var.discovery_service_iam_credential_source.use_oidc_integration
+      ])
+      error_message = "setup_access_for_arn requires discovery_service_iam_credential_source.use_oidc_integration to be false. OIDC integration bypasses EKS access entry setup."
+    }
   }
 
   header = {
