@@ -699,6 +699,11 @@ func (w *sliceWriter) receiveAndUpload() error {
 				w.sessionType = recordingmetadata.SessionTypeTTY
 				w.shouldProcessSession = true
 
+			case *apievents.OneOf_WindowsDesktopSessionStart:
+				w.sessionStartTime = e.WindowsDesktopSessionStart.Time
+				w.sessionType = recordingmetadata.SessionTypeDesktop
+				w.shouldProcessSession = true
+
 			case *apievents.OneOf_SessionPrint:
 				w.sessionEndTime = e.SessionPrint.Time
 

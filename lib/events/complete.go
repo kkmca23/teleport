@@ -381,6 +381,7 @@ loop:
 				return nil
 
 			case *events.WindowsDesktopSessionStart:
+				sessionType = recordingmetadata.SessionTypeDesktop
 				startTime = e.Time
 				desktopSessionEnd.Type = WindowsDesktopSessionEndEvent
 				desktopSessionEnd.Code = DesktopSessionEndCode
