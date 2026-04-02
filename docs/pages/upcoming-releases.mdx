@@ -57,6 +57,16 @@ access to resources.
 `tsh` will be able to delegate MFA checks (both on login and for per-session MFA) to the
 browser, enabling the use of browser based passkeys or password managers with `tsh`.
 
+#### Multi-domain support for Windows desktop access
+
+Teleport will support RDP connections to Windows hosts where the Windows users belong to
+different Active Directory domains than the target hosts.
+
+#### Bound keypair joining for agents
+
+Teleport's bound keypair join method will be extended to support arbitrary Teleport agents
+in addition to bots.
+
 ### 18.9.0
 
 #### Device Bound Session Credentials for App Access
@@ -65,7 +75,11 @@ Application access session cookies will be compatible with Google's
 [Device Bound Session Credentials](https://developer.chrome.com/docs/web-platform/device-bound-session-credentials),
 adding a layer of protection against session hijacking and cookie theft.
 
-TODO(zmb3)
+#### Directory sharing enhancements for Windows desktop access
+
+Teleport will support sharing multiple directories in a single RDP session.
+In addition, users will be able to unmount shared directories without terminating
+the session.
 
 ## Teleport Cloud
 
